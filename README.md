@@ -219,3 +219,36 @@ You are free to use, copy, modify, merge, publish, distribute, sublicense, and/o
    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=AutoArk/EVA-OS&type=date&legend=top-left&sealed_token=RcFQqr7cjAtw7-Ur4L7mTj6kUK5S3IVUJby415R71QF3HBTLjCr1cjK5KAS75FIE3U8I5UWz5OF336XW0S1rilpPl6Hzj_ZaP5frRCgyutF3HeIaz2itbnBdwrjtHGrF_mXPUtwwqQFRQVlVy4LY4qtnO0QptfCIVCIWZBq6tWPnyfIIHzbf4Y9bVm13" />
  </picture>
 </a>
+
+
+## Metrics (Micrometer)
+
+EVA-OS auto-instruments with Micrometer + Prometheus registry.
+
+### Custom Metric
+```java
+@Component
+public class OrderMetrics {
+    private final Counter ordersCreated;
+    private final Timer orderProcessing;
+
+    public OrderMetrics(MeterRegistry registry) {
+        this.ordersCreated = Counter.builder("orders.created")
+            .description("Total orders created")
+            .tag("source", "api")
+            .register(registry);
+        this.orderProcessing = Timer.builder("orders.processing")
+            .description("Time to process one order")
+            .register(registry);
+    }
+
+    public void orderCreated() { ordersCreated.increment(); }
+    public Timer.Sample startProcessing() { return Timer.start(registry); }
+}
+```
+
+### Prometheus Endpoint
+`/actuator/prometheus` — scrape every 15s.
+
+### Grafana Dashboard
+Import `monitoring/EVA-OS.json` — ready-made with 30+ panels.
